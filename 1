@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>じょーMコマ練できるかな？4桁コードでサイトオープン</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height:1.5; padding:1rem; }
+    .visually-hidden { position: absolute !important; height: 1px; width: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; }
+    .error { color: #b00020; margin-top:0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>じょーMコマ練できるかな？</h1>
+  <p>問題を解いて4桁の数字を入力してください。</p>
+
+  <form id="codeForm" novalidate>
+    <label for="codeInput">4桁の数字コード</label>
+    <input
+      id="codeInput"
+      name="code"
+      type="text"
+      inputmode="numeric"
+      pattern="\d{4}"
+      maxlength="4"
+      autocomplete="one-time-code"
+      placeholder="例: 1234"
+      aria-describedby="hint error"
+      aria-invalid="false"
+      required
+    />
+    <div id="hint" class="visually-hidden">半角数字4桁を入力してください。</div>
+    <button type="submit">開く</button>
+
+    <div id="error" class="error" role="alert" aria-live="assertive" hidden></div>
+  </form>
+
+  <script>
+    (function () {
+      const form = document.getElementById('codeForm');
+      const input = document.getElementById('codeInput');
+      const errorEl = document.getElementById('error');
+
+      // クライアント側の正解（注意: クライアント側にコードを置くと簡単に参照できます）
+      const correctCode = "5651";
+
+      // 入力を数字のみ許可する簡易ハンドリング
+      input.addEventListener('input', (e) => {
+        // 数字以外を取り除く
+        e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+        // リセットエラー表示
+        if (errorEl.hidden === false) {
+          errorEl.hidden = true;
+          input.setAttribute('aria-invalid', 'false');
+          errorEl.textContent = '';
+        }
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = input.value.trim();
+
+        if (!/^\d{4}$/.test(value)) {
+          showError('4桁の数字を入力してください。');
+          return;
+        }
+
+        if (value === correctCode) {
+          // 正解時の遷移先（必要に応じて変更）：
+          window.location.href = "https://docs.google.com/document/d/1Zi0R8CbLkPOzd4W_cYSurk7UG9-ECgK64ft-O2NJuhw/edit?usp=sharing";
+        } else {
+          showError('4桁の数字が違います。これじゃコマ練は始まんないよ');
+        }
+      });
+
+      function showError(message) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+      }
+
+      // セキュリティ注意: 現在はフロントエンドでコードを比較しています。
+      // 実際のアクセス制御にはサーバーサイドでの検証を必ず行ってください。
+    })();
+  </script>
+</body>
+</html>
